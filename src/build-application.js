@@ -7,13 +7,11 @@ import loadConfig from '@soundworks/helpers/load-config.js';
 import { AnsiUp } from 'ansi_up';
 import chalk from 'chalk';
 import chokidar from 'chokidar';
-// import * as esbuild from 'esbuild';
 import klawSync from 'klaw-sync';
 import swc from '@swc/core'; // for node processes
 
 import { build, watch } from 'rolldown'; // bundler
-// rollup / rolldown plugins
-import swcPlugin from '@rollup/plugin-swc';
+import { default as swcPlugin } from 'unplugin-swc';
 import dynamicImportVars from '@rollup/plugin-dynamic-import-vars';
 
 import {
@@ -45,7 +43,6 @@ async function doCompileOrCopy(pathname, inputFolder, outputFolder) {
   if (supportedFilesRegExp.test(inputFilename)) {
     try {
       const sourceFileName = path.relative(path.dirname(outputFilename), inputFilename);
-
       let { code, map } = await swc.transformFile(inputFilename, {
         sourceMaps: true,
         // Path to "real" file to create source maps
@@ -128,9 +125,9 @@ const onErrorPlugin = function({ outputFile }) {
   return {
     name: 'onerror',
     buildEnd(err) {
-      // @note: missing imports doesn't seem to be
       if (err) {
         writeErrorInOutputFile(err.message, outputFile);
+        console.log(err);
       } else {
         console.log(chalk.green(`> bundled\t ${path.relative(process.cwd(), outputFile)}`));
       }
@@ -160,7 +157,7 @@ function getBundleConfig(inputFile, outputFile) {
       sourcemap: true,
     },
     plugins: [
-      swcPlugin(),
+      swcPlugin.rollup(),
       dynamicImportVars({
         errorWhenNoFilesFound: true,
         warnOnError: true,
@@ -180,7 +177,7 @@ function getBundleConfig(inputFile, outputFile) {
     },
   };
 
-  if (inputFile.endsWith('index.js')) { // no support for dynamic imports
+  if (inputFile.endsWith('index.js')) { // old layout, no support for dynamic imports
     options.output.file = outputFile;
   } else {
     options.output.dir = path.dirname(outputFile);
