@@ -1,3 +1,4 @@
+import { describe, it, before, after, beforeEach, afterEach } from 'node:test';
 import path from 'node:path';
 import fs from 'node:fs';
 import { execSync, fork } from 'node:child_process';
@@ -25,8 +26,6 @@ describe('# Build mobilizing', () => {
   const browserClient = 'mobile';
 
   before(async function() {
-    this.timeout(30000);
-
     // clean build directory
     fs.rmSync(destDirname, { recursive: true, force: true });
 
@@ -38,15 +37,14 @@ describe('# Build mobilizing', () => {
 
     execSync('npm run build', { cwd: appDirname, stdio: 'inherit' });
     await delay(500);
-  });
+  }, { timeout: 30000 });
 
   after(function() {
-    this.timeout(10000);
     fs.rmSync(path.join(appDirname, 'node_modules'), {
       recursive: true,
       force: true,
     });
-  });
+  }, { timeout: 10000 });
 
   let proc = null;
   beforeEach(() => proc = new Set());
@@ -58,9 +56,7 @@ describe('# Build mobilizing', () => {
     assert.isTrue(stats.isSymbolicLink(), '@soundworks/build is not local copy');
   });
 
-  it('should transpile  or copy all files in `src`', async function() {
-    this.timeout(10000);
-
+  it('should transpile  or copy all files in `src`', { timeout: 10000}, async function() {
     assert.isTrue(fs.existsSync(destDirname));
 
     const srcFiles = klawSync(srcDirname);
@@ -76,10 +72,9 @@ describe('# Build mobilizing', () => {
     assert.isTrue(fs.existsSync(browserBundlePathname), `File "${path.relative(appDirname, browserBundlePathname)}" not found`);
   });
 
-  it(`browser clients should launch properly`, function() {
-    const timeoutDuration = CI ? 30 * 1000 : 10 * 1000;
-    this.timeout(timeoutDuration);
+  const timeoutDuration = CI ? 30 * 1000 : 10 * 1000;
 
+  it(`browser clients should launch properly`, { timeout: timeoutDuration }, function() {
     return new Promise(async resolve => {
       // prepare puppeteer
       const browser = await puppeteer.launch({

@@ -1,3 +1,4 @@
+import { describe, it, before, after } from 'node:test';
 import path from 'node:path';
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
@@ -11,22 +12,19 @@ const CI = process.argv.includes('--ci');
 
 describe('# Ensure common deps build', () => {
   before(async function() {
-    this.timeout(50000);
-
     if (!fs.existsSync(path.join(appDirname, 'node_modules'))) {
       console.log('install dependencies');
       execSync('npm install', { cwd: appDirname, stdio: 'inherit' });
       await delay(1000);
     }
-  });
+  }, { timeout: 50000 });
 
   after(function() {
-    this.timeout(10000);
     fs.rmSync(path.join(appDirname, 'node_modules'), {
       recursive: true,
       force: true,
     });
-  });
+  }, { timeout: 10000 });
 
   it(`should test against local copy of @soundworks/build`, () => {
     const buildDirname = path.join(appDirname, 'node_modules', '@soundworks', 'build');
@@ -34,9 +32,7 @@ describe('# Ensure common deps build', () => {
     assert.isTrue(stats.isSymbolicLink(), '@soundworks/build is not local copy');
   });
 
-  it('should properly build test app', async function() {
-    this.timeout(CI ? 20000 : 5000);
-
+  it('should properly build test app', { timeout: CI ? 20000 : 5000 }, async function() {
     const buildPath = path.join(appDirname, '.build');
     fs.rmSync(buildPath, { recursive: true, force: true });
 

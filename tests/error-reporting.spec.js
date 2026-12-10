@@ -1,3 +1,4 @@
+import { describe, it, before, after, beforeEach, afterEach } from 'node:test';
 import path from 'node:path';
 import fs from 'node:fs';
 import { execSync, fork } from 'node:child_process';
@@ -20,8 +21,6 @@ describe('# Build new layout', () => {
   const browserClient = 'player';
 
   before(async function() {
-    this.timeout(30000);
-
     // clean build directory
     fs.rmSync(destDirname, { recursive: true, force: true });
 
@@ -33,15 +32,14 @@ describe('# Build new layout', () => {
 
     execSync('npm run build', { cwd: appDirname, stdio: 'inherit' });
     await delay(500);
-  });
+  }, { timeout: 30000 });
 
   after(function() {
-    this.timeout(10000);
     fs.rmSync(path.join(appDirname, 'node_modules'), {
       recursive: true,
       force: true,
     });
-  });
+  }, { timeout: 10000 });
 
   let proc = null;
   beforeEach(() => proc = new Set());
@@ -58,36 +56,32 @@ describe('# Build new layout', () => {
     assert.isTrue(fs.existsSync(browserBundlePathname), `File "${path.relative(appDirname, browserBundlePathname)}" not found`);
   });
 
-  it(`browser clients should launch properly`, function() {
-    const timeoutDuration = CI ? 30 * 1000 : 10 * 1000;
-    this.timeout(timeoutDuration);
+  const timeoutDuration = CI ? 30 * 1000 : 10 * 1000;
 
-    return new Promise(async resolve => {
-      // prepare puppeteer
-      const browser = await puppeteer.launch({
-        headless: true,
-        ignoreDefaultArgs: ["--disable-extensions"],
-        args: ["--no-sandbox", '--use-fake-ui-for-media-stream'],
-      });
-      const page = await browser.newPage();
-
-      const serverFilename = path.join(destDirname, 'server.js');
-      const serverProc = fork(serverFilename, [], {
-        cwd: appDirname,
-        stdio: 'inherit',
-      });
-      proc.add(serverProc);
-
-      await delay(CI ? 10000 : 1000);
-      await page.goto('http://127.0.0.1:8000');
-
-      const element = await page.waitForSelector('pre code');
-      const value = await element.evaluate(el => el.textContent);
-
-      assert.isTrue(value.includes('Build failed with 1 error:'));
-
-      await browser.close();
-      resolve();
+  it(`browser clients should launch properly`, { timeout: timeoutDuration }, async function() {
+    // prepare puppeteer
+    const browser = await puppeteer.launch({
+      headless: true,
+      ignoreDefaultArgs: ["--disable-extensions"],
+      args: ["--no-sandbox", '--use-fake-ui-for-media-stream'],
     });
+    const page = await browser.newPage();
+
+    const serverFilename = path.join(destDirname, 'server.js');
+    const serverProc = fork(serverFilename, [], {
+      cwd: appDirname,
+      stdio: 'inherit',
+    });
+    proc.add(serverProc);
+
+    await delay(CI ? 10000 : 1000);
+    await page.goto('http://127.0.0.1:8000');
+
+    const element = await page.waitForSelector('pre code');
+    const value = await element.evaluate(el => el.textContent);
+
+    assert.isTrue(value.includes('Build failed with 1 error:'));
+
+    await browser.close();
   });
 });
