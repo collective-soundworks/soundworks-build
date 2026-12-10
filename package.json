@@ -32,29 +32,29 @@
     "soundworks"
   ],
   "dependencies": {
-    "@rollup/plugin-dynamic-import-vars": "^2.1.5",
-    "@rollup/plugin-swc": "^0.4.0",
-    "@swc/core": "^1.15.33",
+    "@rollup/plugin-dynamic-import-vars": "^2.2.0",
+    "@swc/core": "^1.16.30",
     "ansi_up": "^6.0.2",
-    "chalk": "^5.1.2",
-    "chokidar": "^5.0.0",
-    "commander": "^14.0.3",
-    "klaw-sync": "^7.0.0",
+    "chalk": "^6.0.1",
+    "chokidar": "^6.0.0",
+    "commander": "^15.1.0",
+    "klaw-sync": "^8.0.0",
     "portfinder": "^1.0.32",
-    "rolldown": "^1.0.0",
+    "rolldown": "^1.4.0",
     "terminate": "^2.8.0",
-    "tree-kill": "^1.2.2"
+    "tree-kill": "^1.2.2",
+    "unplugin-swc": "^2.0.0"
   },
   "devDependencies": {
-    "@ircam/eslint-config": "^2.0.1",
-    "@ircam/sc-utils": "^1.13.0",
-    "@rollup/plugin-node-resolve": "^16.0.1",
-    "chai": "^6.2.2",
-    "eslint": "^10.3.0",
-    "mocha": "^11.7.5",
+    "@ircam/eslint-config": "^2.1.0",
+    "@ircam/sc-utils": "^1.14.4",
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "chai": "^6.3.0",
+    "eslint": "^10.16.0",
+    "mocha": "^12.0.3",
     "prompts": "^2.4.2",
-    "puppeteer": "^24.43.1",
-    "puppeteer-core": "^24.43.1"
+    "puppeteer": "^26.1.0",
+    "puppeteer-core": "^26.1.0"
   },
   "peerDependencies": {
     "@soundworks/core": "^5.0.0",
